@@ -3,10 +3,11 @@
 // The line is assembled from parts so the joke stays readable in code,
 // then checked against the gate (1-140 chars, exactly one line) before write.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 
 const OUT_DIR = "/output";
 const OUT_FILE = `${OUT_DIR}/entry.txt`;
+const TMP_FILE = `${OUT_DIR}/.entry.txt.tmp`;
 
 function buildLine(): string {
   const apology = "Sorry I'm late \u2014 I left at 9:00 sharp,";
@@ -23,4 +24,7 @@ if (ENTRY.length < 1 || ENTRY.length > 140 || ENTRY.includes("\n")) {
 }
 
 mkdirSync(OUT_DIR, { recursive: true });
-writeFileSync(OUT_FILE, ENTRY, "utf8");
+// Never delete the output directory itself; only the target file.
+rmSync(OUT_FILE, { force: true });
+writeFileSync(TMP_FILE, ENTRY, "utf8");
+renameSync(TMP_FILE, OUT_FILE);
